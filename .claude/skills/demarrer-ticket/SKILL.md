@@ -37,6 +37,6 @@ Ticket demandé : #$0
    - Les critères d'acceptation en liste de cases à cocher, chacun avec le test qui le prouvera (niveau : domaine, cas d'usage, intégration ou composant).
    - Le contrat d'API à respecter (endpoint, statuts, types d'erreur) pour un ticket Back, ou la maquette et les états pour un ticket Front.
    - Les règles de `.claude/rules/` qui s'appliquent aux dossiers concernés.
-   - Un premier pas, au niveau d'aide 1 de `CLAUDE.md` : une question ou une piste, sans code.
+   - Un premier pas, au niveau d'aide 1 de `CLAUDE.md` : une question ou une piste, sans code (pour un ticket `[Back]` ou `[Front]`).
 
-Ne crée ni ne modifie aucun fichier de code : le développeur écrit l'implémentation. Rappelle en fin de plan de lancer `/revue $0` avant d'ouvrir la PR.
+Répartition selon la section « Mode de travail » de `CLAUDE.md` : pour un ticket `[Back]` ou `[Front]`, ne crée ni ne modifie aucun fichier de code, le développeur écrit l'implémentation. Pour un ticket `[Chore]` de configuration ou d'outillage, propose d'implémenter toi-même après le plan, et attends l'accord. Rappelle en fin de plan de lancer `/revue $0` avant d'ouvrir la PR.
