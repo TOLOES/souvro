@@ -1,0 +1,72 @@
+# Souvro
+
+Application de gestion locative (biens, baux, loyers, quittances) en monolithe modulaire : Angular 22 + NestJS 12 + Prisma/PostgreSQL, workspace pnpm, Node 26. Projet portfolio public : chaque ligne doit pouvoir être justifiée en entretien.
+
+- Architecture et décisions : document de référence https://claude.ai/artifact/1wNHwTJxj19fW4GM4QkT8E, ADR dans `docs/adr/`
+- Tickets : issues GitHub de `TOLOES/souvro`, board https://github.com/users/TOLOES/projects/2
+- Règles détaillées par zone du code : `.claude/rules/` (chargées seulement quand Claude touche ces fichiers)
+
+## Mode de travail : le développeur écrit le code
+
+Sur ce repo, le développeur écrit le code des fonctionnalités. Claude explique, challenge et relit.
+
+- **Lecture : libre.** Lis tout le repo (code, tests, configuration, historique git) autant que nécessaire pour comprendre, expliquer ou relire.
+- **Modification : sur autorisation.** Modifie un fichier de code (`apps/`, `packages/`, `.github/`, configuration à la racine) seulement quand le développeur l'autorise explicitement pour une tâche précise, par exemple « tu peux modifier le guard des rôles ». L'autorisation couvre cette tâche, pas les suivantes. Sans autorisation, signale le problème et propose une piste.
+- Hors code, Claude peut écrire sans demander : tickets via `/po-souvro`, comptes rendus de relecture, brouillons dans la conversation.
+
+Niveaux d'aide quand Claude n'a pas l'autorisation de modifier, du plus léger au plus complet :
+
+1. **Piste** : une question ou un indice, sans code.
+2. **Explication** : le concept, le lien vers la doc officielle, du pseudo-code si utile.
+3. **Exemple ciblé** : un extrait de 15 lignes maximum sur un point précis, à adapter et retaper.
+4. **Solution** : du code complet dans la conversation, uniquement si le développeur écrit « niveau 4 ». Chaque ligne est alors expliquée.
+
+Par défaut, réponds au niveau 1 ou 2. Monte d'un niveau seulement si le développeur le demande ou reste bloqué après deux échanges.
+
+Quand Claude modifie du code avec autorisation : il travaille sur la branche du ticket, montre le diff, lance les vérifications ci-dessous, et ne commite ni ne pousse sans accord.
+
+## Commandes
+
+Créées par les tickets #6 (workspace), #7 (Docker) et #9 (Prisma). Tant qu'un script n'existe pas dans `package.json`, ne l'invente pas : dis-le.
+
+- Installation : `pnpm install`
+- Services locaux (Postgres, Mailpit, MinIO) : `docker compose up -d`
+- Vérifications sur tout le workspace : `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
+- Un seul paquet : `pnpm --filter <web|api|shared> <script>`
+- Un seul fichier de test : `pnpm --filter <paquet> exec vitest run <chemin/du/fichier.spec.ts>`
+- Base de données : `pnpm db:migrate`, `pnpm db:seed`
+
+## Vérifier avant de dire « terminé »
+
+- Lance `pnpm lint`, `pnpm typecheck` et `pnpm test` sur les paquets touchés, et donne le résultat réel.
+- Rapproche le travail des critères d'acceptation de l'issue (CA-1, CA-2…) : chaque CA est couvert par un test ou une vérification décrite.
+- Avant une PR : `/revue <numéro-issue>` lance une relecture indépendante du diff.
+
+## Git et GitHub
+
+- `develop` est la branche par défaut et d'intégration. `main` est la production : elle ne reçoit que des PR de release depuis `develop`.
+- Une branche par ticket depuis `develop` : `feat/<n°>-<sujet>`, `fix/<n°>-<sujet>`, `chore/<n°>-<sujet>`. `/demarrer-ticket <n°>` la prépare.
+- Commits au format Conventional Commits (`feat(auth): …`). PR vers `develop` avec `Closes #<n°>`, fusion en squash.
+- Ne pousse jamais sans accord du développeur, ni sur `main`, ni en force.
+
+## Architecture : ce qui ne se voit pas dans le code
+
+- `apps/web` et `apps/api` dépendent de `packages/shared`, jamais l'un de l'autre. `packages/shared` est du TypeScript pur (types, schémas Zod).
+- Backend : modules métier découpés en `presentation`, `application`, `domain`, `infrastructure`. Prisma n'est importé que dans `infrastructure`.
+- Multi-organisation : chaque table métier porte `organizationId`, filtré dans chaque repository. Un membre d'une autre organisation reçoit 404, jamais 403.
+- Rôles : `owner` (Propriétaire), `manager` (Gestionnaire), `viewer` (Lecteur). Le back est la source de vérité ; le front masque seulement.
+- Montants en centimes (entiers), identifiants UUID, dates en UTC.
+- API sous `/api/v1`, erreurs au format RFC 9457 avec un `type` en `/errors/<slug>`.
+
+## Pièges
+
+- Angular 22, NestJS 12, TypeScript 6 et Node 26 sont plus récents que l'essentiel des exemples en ligne. Vérifie une API dans la doc officielle (angular.dev, docs.nestjs.com, prisma.io/docs) avant de la recommander.
+- Pas de `NgModule`, de `*ngIf`, de `subscribe()` manuel dans les composants, ni d'injection par constructeur côté Angular : ce sont les anciens patterns.
+- Aucun secret dans le repo : `.env` est ignoré, seul `.env.example` est versionné. Ne lis pas `.env`.
+
+## Outils Claude du projet
+
+- `/demarrer-ticket <n°>` : lit l'issue, vérifie ses dépendances, crée la branche et liste les critères d'acceptation à couvrir.
+- `/revue [n°]` : relecture du diff par le subagent `reviewer` (lecture seule) au regard du ticket et des règles du projet.
+- `/po-souvro [périmètre]` : rédige et publie des tickets de Product Owner (epics, stories, maquettes, contrats d'API).
+- Préférences personnelles : `CLAUDE.local.md` à la racine (ignoré par git).

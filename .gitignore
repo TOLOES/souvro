@@ -1,0 +1,11 @@
+# Secrets : seul .env.example est versionné
+.env
+.env.*
+!.env.example
+
+# Claude Code : fichiers personnels, non partagés
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Skill po-souvro : fichiers générés avant publication
+backlog/.export/

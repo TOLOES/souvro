@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette</title>
+<style>
+  /* Remplace ces valeurs par les couleurs et la police du projet. */
+  :root {
+    --primary: #1d4ed8;        /* actions principales */
+    --primary-dark: #1e3a8a;   /* barre latérale, titres forts */
+    --accent: #10b981;         /* succès, mises en avant */
+    --danger: #dc2626;         /* erreurs, actions destructives */
+    --bg: #f8fafc;             /* fond de page */
+    --surface: #ffffff;        /* cartes, panneaux */
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --radius: 8px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --note: #e11d48;           /* pastilles d'annotation, à garder distinctes du produit */
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* Gabarit applicatif : barre latérale + zone principale. Supprime-le pour un écran public. */
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  .sidebar { background: var(--primary-dark); color: #fff; padding: 20px 16px; }
+  .sidebar .brand { font-weight: 700; font-size: 18px; margin-bottom: 28px; }
+  .sidebar a { display: block; color: rgba(255,255,255,.8); text-decoration: none; padding: 8px 10px; border-radius: 6px; margin-bottom: 2px; }
+  .sidebar a.active { background: rgba(255,255,255,.12); color: #fff; }
+  .main { padding: 24px 32px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+
+  /* Composants courants */
+  h1 { font-size: 22px; margin: 0; }
+  .muted { color: var(--text-muted); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .btn { display: inline-block; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  .input { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; background: #fff; color: var(--text); }
+  .input.error { border-color: var(--danger); }
+  .field-error { color: var(--danger); font-size: 12px; margin-top: 4px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e0e7ff; color: #3730a3; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+
+  /* Annotations : numéro = élément de la liste « Comportements » du ticket */
+  .note { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+          background: var(--note); color: #fff; font-size: 12px; font-weight: 700; vertical-align: middle; margin-left: 6px;
+          box-shadow: 0 0 0 3px rgba(225,29,72,.18); }
+</style>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="brand">Produit</div>
+      <a class="active">Tableau de bord</a>
+      <a>Élément de menu</a>
+    </nav>
+    <main class="main">
+      <div class="topbar">
+        <h1>Titre de l'écran <span class="note">1</span></h1>
+        <span class="btn btn-primary">Action principale</span>
+      </div>
+      <div class="card">
+        Contenu de l'écran.
+      </div>
+    </main>
+  </div>
+</body>
+</html>
