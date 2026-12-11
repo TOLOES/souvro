@@ -79,9 +79,20 @@ Prisma 7 (`apps/api/prisma/`) ; les services de `docker compose` doivent tourner
 | ----------------- | --------------------------------------------------------------------------------- |
 | `pnpm db:migrate` | Crée une migration à partir de `schema.prisma` et l'applique à la base de dev     |
 | `pnpm db:deploy`  | Applique les migrations existantes sans en créer (CI, production)                 |
-| `pnpm db:seed`    | Insère le compte de démonstration (relançable sans doublon)                       |
+| `pnpm db:seed`    | Insère les comptes de démonstration (relançable sans doublon)                     |
 | `pnpm db:reset`   | Supprime et recrée la base de dev, puis applique les migrations (données perdues) |
 | `pnpm db:studio`  | Interface web pour parcourir les données                                          |
+
+#### Comptes de démonstration
+
+Créés par `pnpm db:seed`, mot de passe commun `souvro-demo` (données de développement uniquement).
+
+| Email                       | Organisation                               | Rôle                     |
+| --------------------------- | ------------------------------------------ | ------------------------ |
+| `particulier@souvro.local`  | Patrimoine de Camille Martin (particulier) | Propriétaire (`owner`)   |
+| `agence@souvro.local`       | Agence Horizon Immobilier (agence)         | Propriétaire (`owner`)   |
+| `gestionnaire@souvro.local` | Agence Horizon Immobilier                  | Gestionnaire (`manager`) |
+| `lecteur@souvro.local`      | Agence Horizon Immobilier                  | Lecteur (`viewer`)       |
 
 Le client Prisma est généré dans `apps/api/src/infrastructure/prisma/generated/` (non versionné) à chaque `pnpm install`, ou avec `pnpm --filter @souvro/api db:generate` après une modification du schéma. Une migration fusionnée ne se modifie jamais : on en crée une nouvelle.
 
