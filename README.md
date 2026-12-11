@@ -4,11 +4,12 @@ Application de gestion locative (biens, baux, loyers, quittances) : Angular 22, 
 
 ## Structure
 
-| Dossier           | Contenu                                      |
-| ----------------- | -------------------------------------------- |
-| `apps/web`        | Application Angular 22                       |
-| `apps/api`        | API NestJS 12                                |
-| `packages/shared` | Types et schémas partagés, en TypeScript pur |
+| Dossier           | Contenu                                               |
+| ----------------- | ----------------------------------------------------- |
+| `apps/web`        | Application Angular 22                                |
+| `apps/api`        | API NestJS 12                                         |
+| `packages/shared` | Types et schémas partagés, en TypeScript pur          |
+| `tools`           | Tests de la configuration du repo (frontières ESLint) |
 
 `apps/web` et `apps/api` dépendent de `packages/shared`, jamais l'une de l'autre : le lint le vérifie.
 
@@ -49,7 +50,7 @@ pnpm --filter @souvro/shared dev      # Recompile shared à chaque modification
 | ---------------- | --------------------------------------------- |
 | `pnpm lint`      | ESLint sur tout le repo, frontières comprises |
 | `pnpm typecheck` | TypeScript strict sur les trois paquets       |
-| `pnpm test`      | Vitest sur les trois paquets                  |
+| `pnpm test`      | Vitest sur les trois paquets et `tools`       |
 | `pnpm build`     | Build des trois paquets, `shared` en premier  |
 | `pnpm format`    | Formate le code avec Prettier                 |
 
