@@ -18,6 +18,7 @@
     "db:deploy": "pnpm --filter @souvro/api db:deploy",
     "db:seed": "pnpm --filter @souvro/api db:seed",
     "db:reset": "pnpm --filter @souvro/api db:reset",
+    "db:check": "pnpm --filter @souvro/api db:check",
     "db:studio": "pnpm --filter @souvro/api db:studio"
   },
   "devDependencies": {

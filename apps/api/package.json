@@ -23,6 +23,7 @@
     "db:reset": "prisma migrate reset --force",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
+    "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "test:integration": "vitest run --config ./vitest.config.integration.ts"
   },
   "dependencies": {

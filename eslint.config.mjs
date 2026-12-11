@@ -13,11 +13,19 @@ const apiImportsWeb = {
   message: 'apps/api must not import apps/web: share code through packages/shared.',
 };
 
-const prismaOutsideInfrastructure = {
-  group: ['@prisma/*', 'prisma', 'prisma/*', '**/prisma/generated', '**/prisma/generated/**'],
-  message:
-    'Prisma is only imported in the infrastructure layer: go through a repository (domain port).',
-};
+const prismaMessage =
+  'Prisma is only imported in the infrastructure layer: go through a repository (domain port).';
+
+// Two patterns: a bare 'prisma' in a gitignore-style group would match any folder named prisma,
+// which would also block prisma.module (AppModule needs it). The packages are matched by regex.
+// prisma.service is blocked because it extends PrismaClient.
+const prismaOutsideInfrastructure = [
+  { regex: '^(@prisma/.+|prisma(/.*)?)$', message: prismaMessage },
+  {
+    group: ['**/prisma/generated', '**/prisma/generated/**', '**/prisma/prisma.service*'],
+    message: prismaMessage,
+  },
+];
 
 export default defineConfig(
   {
@@ -94,7 +102,7 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [apiImportsWeb, prismaOutsideInfrastructure] },
+        { patterns: [apiImportsWeb, ...prismaOutsideInfrastructure] },
       ],
     },
   },

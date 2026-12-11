@@ -80,5 +80,10 @@ jobs:
       - name: Integration tests
         run: pnpm test:integration
 
+      - name: Migration drift
+        run: pnpm db:check
+        env:
+          DATABASE_URL: postgresql://souvro:souvro@localhost:5432/souvro_test
+
       - name: Build
         run: pnpm build

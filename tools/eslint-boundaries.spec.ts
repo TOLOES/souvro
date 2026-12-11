@@ -77,6 +77,24 @@ describe('Package boundaries', () => {
     ]);
   });
 
+  it('rejects PrismaService outside the infrastructure layer', async () => {
+    const errors = await lint(
+      'apps/api/src/leases/application/create-lease.use-case.ts',
+      "import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';\nexport const x = PrismaService;\n",
+    );
+    expect(errors).toEqual([
+      expect.stringContaining('Prisma is only imported in the infrastructure layer'),
+    ]);
+  });
+
+  it('accepts PrismaModule in the application root module', async () => {
+    const errors = await lint(
+      'apps/api/src/app.module.ts',
+      "import { PrismaModule } from './infrastructure/prisma/prisma.module.js';\nexport const x = PrismaModule;\n",
+    );
+    expect(errors).toEqual([]);
+  });
+
   it('accepts the Prisma client in the infrastructure layer', async () => {
     const errors = await lint(
       'apps/api/src/leases/infrastructure/prisma-lease.repository.ts',

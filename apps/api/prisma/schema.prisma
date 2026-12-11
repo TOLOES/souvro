@@ -16,87 +16,96 @@ enum OrganizationType {
   individual
   sci
   agency
+
+  @@map("organization_type")
 }
 
 enum MembershipRole {
   owner
   manager
   viewer
+
+  @@map("membership_role")
 }
 
 enum InvitationStatus {
-  accepted
   pending
+  accepted
   revoked
+
+  @@map("invitation_status")
 }
 
-// User
 model User {
   id              String           @id @default(uuid()) @db.Uuid
   email           String           @unique @db.Citext
-  displayName     String
-  passwordHash    String
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  displayName     String           @map("display_name")
+  passwordHash    String           @map("password_hash")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships     Membership[]
   sentInvitations Invitation[]
   refreshSessions RefreshSession[]
+
+  @@map("users")
 }
 
-// Organization
 model Organization {
   id          String           @id @default(uuid()) @db.Uuid
   name        String
   type        OrganizationType
-  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
   invitations Invitation[]
+
+  @@map("organizations")
 }
 
-// Membership
 model Membership {
   id             String         @id @default(uuid()) @db.Uuid
-  userId         String         @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organizationId String         @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   role           MembershipRole
-  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([userId, organizationId])
   @@index([organizationId])
+  @@map("memberships")
 }
 
-// Invitation
 model Invitation {
   id             String           @id @default(uuid()) @db.Uuid
-  organizationId String           @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   email          String           @db.Citext
   role           MembershipRole
-  tokenHash      String           @unique
+  tokenHash      String           @unique @map("token_hash")
   status         InvitationStatus @default(pending)
-  expiresAt      DateTime         @db.Timestamptz(3)
-  invitedById    String           @db.Uuid
+  expiresAt      DateTime         @map("expires_at") @db.Timestamptz(3)
+  // Deleting the author deletes their invitations: an owner's account cannot be deleted anyway.
+  invitedById    String           @map("invited_by_id") @db.Uuid
   invitedBy      User             @relation(fields: [invitedById], references: [id], onDelete: Cascade)
-  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([organizationId])
+  @@map("invitations")
 }
 
-// RefreshSession
 model RefreshSession {
   id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash String    @unique
-  expiresAt DateTime  @db.Timestamptz(3)
-  revokedAt DateTime? @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([userId])
+  @@map("refresh_sessions")
 }

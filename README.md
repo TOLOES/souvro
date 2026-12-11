@@ -81,6 +81,7 @@ Prisma 7 (`apps/api/prisma/`) ; les services de `docker compose` doivent tourner
 | `pnpm db:deploy`  | Applique les migrations existantes sans en créer (CI, production)                 |
 | `pnpm db:seed`    | Insère les comptes de démonstration (relançable sans doublon)                     |
 | `pnpm db:reset`   | Supprime et recrée la base de dev, puis applique les migrations (données perdues) |
+| `pnpm db:check`   | Vérifie que la base migrée correspond à `schema.prisma` (migration oubliée)       |
 | `pnpm db:studio`  | Interface web pour parcourir les données                                          |
 
 #### Comptes de démonstration

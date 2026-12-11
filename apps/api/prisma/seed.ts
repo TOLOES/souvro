@@ -69,6 +69,11 @@ async function seed(prisma: PrismaClient): Promise<void> {
   }
 }
 
+// The demo password is public (README): never create these accounts on a production database.
+if (process.env['NODE_ENV'] === 'production') {
+  throw new Error('The demo seed must not run in production (NODE_ENV=production).');
+}
+
 const connectionString = process.env['DATABASE_URL'];
 if (!connectionString) {
   throw new Error('DATABASE_URL is missing: copy .env.example to .env.');

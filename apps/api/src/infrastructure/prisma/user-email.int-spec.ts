@@ -12,7 +12,7 @@ describe('Email uniqueness', () => {
     await prisma.$disconnect();
   });
 
-  it('Reject an email address that is already in use with different casing', async () => {
+  it('rejects an email address that is already in use with different casing', async () => {
     await prisma.user.create({
       data: { email: 'Alice@Example.com', displayName: 'Alice', passwordHash: 'hash' },
     });
