@@ -34,7 +34,7 @@ Créées par les tickets #6 (workspace), #7 (Docker) et #9 (Prisma). Tant qu'un 
 - Services locaux (Postgres, Mailpit, MinIO) : `docker compose up -d`
 - Vérifications sur tout le workspace : `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
 - Un seul paquet : `pnpm --filter @souvro/<web|api|shared> <script>`
-- Un seul fichier de test : `pnpm --filter @souvro/<paquet> exec vitest run <chemin/du/fichier.spec.ts>`
+- Un seul fichier de test : `pnpm --filter @souvro/<api|shared> exec vitest run <chemin/du/fichier.spec.ts>` ; pour le front, `pnpm --filter @souvro/web test --include <chemin/relatif/à/src>` (le builder Angular fournit la compilation et TestBed à Vitest)
 - Base de données : `pnpm db:migrate`, `pnpm db:seed`
 
 ## Vérifier avant de dire « terminé »

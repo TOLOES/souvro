@@ -13,3 +13,10 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+# Versions communes à plusieurs paquets, référencées par "catalog:" dans les package.json.
+catalog:
+  '@types/node': ^26.6.11
+  '@vitest/coverage-v8': ^5.1.2
+  typescript: ~6.0.3
+  vitest: ^5.1.2

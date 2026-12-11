@@ -9,14 +9,14 @@
   "scripts": {
     "build": "pnpm -r build",
     "lint": "eslint .",
-    "typecheck": "pnpm -r typecheck && tsc -p tools",
+    "typecheck": "pnpm --filter @souvro/shared build && pnpm -r typecheck && tsc -p tools",
     "test": "pnpm -r test && vitest run --config tools/vitest.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "catalog:",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
@@ -24,8 +24,8 @@
     "eslint-plugin-import-x": "^4.19.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
-    "typescript": "~6.0.3",
+    "typescript": "catalog:",
     "typescript-eslint": "^8.75.0",
-    "vitest": "^5.1.2"
+    "vitest": "catalog:"
   }
 }

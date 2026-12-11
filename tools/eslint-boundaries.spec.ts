@@ -34,6 +34,24 @@ describe('Frontières entre paquets', () => {
     expect(errors).toEqual([expect.stringContaining('apps/web ne doit pas importer apps/api')]);
   });
 
+  it('refuse le paquet @souvro/web depuis apps/api', async () => {
+    const errors = await lint(
+      'apps/api/src/boundary.ts',
+      "import { App } from '@souvro/web';\nexport const x = App;\n",
+    );
+    expect(errors).toEqual([expect.stringContaining('apps/api ne doit pas importer apps/web')]);
+  });
+
+  it('refuse un import relatif d’une application depuis packages/shared', async () => {
+    const errors = await lint(
+      'packages/shared/src/boundary.ts',
+      "import { AppService } from '../../../apps/api/src/app.service.js';\nexport const x = AppService;\n",
+    );
+    expect(errors).toEqual([
+      expect.stringContaining('packages/shared ne dépend d’aucune application'),
+    ]);
+  });
+
   it('refuse un import de framework dans packages/shared', async () => {
     const errors = await lint(
       'packages/shared/src/boundary.ts',

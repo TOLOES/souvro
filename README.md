@@ -34,24 +34,24 @@ cp .env.example .env
 pnpm install
 ```
 
-L'installation construit aussi `packages/shared`, dont les deux applications importent la version compilée.
+Les scripts `start` de l'API chargent `.env` (option `--env-file` du CLI Nest). L'installation construit aussi `packages/shared`, dont les deux applications importent la version compilée.
 
 ### Démarrer
 
 ```sh
-pnpm --filter @souvro/api start:dev   # API sur http://localhost:3000
+pnpm --filter @souvro/api start:dev   # API sur http://localhost:3000/api/v1
 pnpm --filter @souvro/web start       # Front sur http://localhost:4200
 pnpm --filter @souvro/shared dev      # Recompile shared à chaque modification
 ```
 
 ### Vérifier
 
-| Commande         | Effet                                         |
-| ---------------- | --------------------------------------------- |
-| `pnpm lint`      | ESLint sur tout le repo, frontières comprises |
-| `pnpm typecheck` | TypeScript strict sur les trois paquets       |
-| `pnpm test`      | Vitest sur les trois paquets et `tools`       |
-| `pnpm build`     | Build des trois paquets, `shared` en premier  |
-| `pnpm format`    | Formate le code avec Prettier                 |
+| Commande         | Effet                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`      | ESLint sur tout le repo, frontières comprises                                                                          |
+| `pnpm typecheck` | TypeScript strict sur les trois paquets, templates Angular compris (`ngc`), sans rien écrire hors du build de `shared` |
+| `pnpm test`      | Vitest sur les trois paquets et `tools`                                                                                |
+| `pnpm build`     | Build des trois paquets, `shared` en premier                                                                           |
+| `pnpm format`    | Formate le code avec Prettier                                                                                          |
 
 Un seul paquet : `pnpm --filter @souvro/<web|api|shared> <script>`.
