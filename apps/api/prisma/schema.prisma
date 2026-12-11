@@ -1,0 +1,15 @@
+// Schéma de la base Souvro. Les migrations versionnées sont dans prisma/migrations :
+
+generator client {
+  provider             = "prisma-client"
+  // Client TypeScript généré dans la couche infrastructure, non versionné (pnpm install le génère).
+  output               = "../src/infrastructure/prisma/generated"
+  moduleFormat         = "esm"
+  importFileExtension  = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Modèles du ticket #9 : à écrire par le développeur.

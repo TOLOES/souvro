@@ -3,3 +3,4 @@ coverage/
 .angular/
 pnpm-lock.yaml
 .claude/
+apps/api/src/infrastructure/prisma/generated/

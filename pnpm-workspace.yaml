@@ -8,7 +8,10 @@ engineStrict: true
 # Scripts d'installation des dépendances : refusés par défaut (sécurité de la chaîne
 # d'approvisionnement). Choix repris du CLI Angular : ces paquets livrent leurs binaires
 # via des dépendances optionnelles et fonctionnent sans leur script.
+# Prisma : le script télécharge le moteur de migration (schema-engine) dont dépend "prisma migrate".
 allowBuilds:
+  '@prisma/engines': true
+  prisma: true
   '@parcel/watcher': false
   esbuild: false
   lmdb: false

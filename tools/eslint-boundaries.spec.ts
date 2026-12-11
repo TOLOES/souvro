@@ -60,6 +60,31 @@ describe('Frontières entre paquets', () => {
     expect(errors).toEqual([expect.stringContaining('packages/shared est du TypeScript pur')]);
   });
 
+  it('refuse le client Prisma hors de la couche infrastructure', async () => {
+    const generated = await lint(
+      'apps/api/src/leases/application/create-lease.use-case.ts',
+      "import { PrismaClient } from '../../infrastructure/prisma/generated/client.js';\nexport const x = PrismaClient;\n",
+    );
+    const pkg = await lint(
+      'apps/api/src/leases/domain/lease.ts',
+      "import { Prisma } from '@prisma/client';\nexport const x = Prisma;\n",
+    );
+    expect(generated).toEqual([
+      expect.stringContaining('Prisma ne s’importe que dans la couche infrastructure'),
+    ]);
+    expect(pkg).toEqual([
+      expect.stringContaining('Prisma ne s’importe que dans la couche infrastructure'),
+    ]);
+  });
+
+  it('accepte le client Prisma dans la couche infrastructure', async () => {
+    const errors = await lint(
+      'apps/api/src/leases/infrastructure/prisma-lease.repository.ts',
+      "import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';\nimport { Prisma } from '../../infrastructure/prisma/generated/client.js';\nexport const x = [PrismaService, Prisma];\n",
+    );
+    expect(errors).toEqual([]);
+  });
+
   it('accepte @souvro/shared dans les deux applications', async () => {
     const code = "import { ROLES } from '@souvro/shared';\nexport const x = ROLES;\n";
     expect(await lint('apps/web/src/app/boundary.ts', code)).toEqual([]);

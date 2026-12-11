@@ -25,3 +25,6 @@ coverage/
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+
+# Client Prisma généré (pnpm install / pnpm --filter @souvro/api db:generate)
+apps/api/src/infrastructure/prisma/generated/

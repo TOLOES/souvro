@@ -25,6 +25,26 @@ jobs:
     name: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # PostgreSQL des tests d'intégration : même image que compose.yaml.
+    # Identifiants jetables : base éphémère détruite avec le job, mêmes valeurs que .env.example.
+    # Ce ne sont pas des secrets ; ceux de production n'iront jamais dans ce fichier.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: souvro
+          POSTGRES_PASSWORD: souvro
+          POSTGRES_DB: souvro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U souvro -d souvro"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Les tests d'intégration en dérivent la base souvro_test.
+      DATABASE_URL: postgresql://souvro:souvro@localhost:5432/souvro
     steps:
       # Actions épinglées par SHA de commit : un tag peut être déplacé, pas un SHA.
       # Dependabot (.github/dependabot.yml) met à jour le SHA et le commentaire de version.
@@ -56,6 +76,9 @@ jobs:
 
       - name: Tests unitaires
         run: pnpm test
+
+      - name: Tests d'intégration
+        run: pnpm test:integration
 
       - name: Build
         run: pnpm build

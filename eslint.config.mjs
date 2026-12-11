@@ -8,9 +8,27 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 import prettier from 'eslint-config-prettier/flat';
 import globals from 'globals';
 
+const apiImportsWeb = {
+  group: ['@souvro/web', '@souvro/web/*'],
+  message: 'apps/api ne doit pas importer apps/web : partage le code via packages/shared.',
+};
+
+const prismaOutsideInfrastructure = {
+  group: ['@prisma/*', 'prisma', 'prisma/*', '**/prisma/generated', '**/prisma/generated/**'],
+  message:
+    'Prisma ne s’importe que dans la couche infrastructure : passe par un repository (port du domaine).',
+};
+
 export default defineConfig(
   {
-    ignores: ['**/dist/', '**/coverage/', '**/.angular/', '**/out-tsc/', '**/node_modules/'],
+    ignores: [
+      '**/dist/',
+      '**/coverage/',
+      '**/.angular/',
+      '**/out-tsc/',
+      '**/node_modules/',
+      'apps/api/src/infrastructure/prisma/generated/',
+    ],
   },
 
   {
@@ -79,16 +97,20 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': [
         'error',
-        {
-          patterns: [
-            {
-              group: ['@souvro/web', '@souvro/web/*'],
-              message:
-                'apps/api ne doit pas importer apps/web : partage le code via packages/shared.',
-            },
-          ],
-        },
+        { patterns: [apiImportsWeb, prismaOutsideInfrastructure] },
       ],
+    },
+  },
+  // Prisma n'est importé que dans la couche infrastructure (et dans sa config, ses migrations, son seed).
+  {
+    files: [
+      'apps/api/src/**/infrastructure/**/*.ts',
+      'apps/api/prisma/**/*.ts',
+      'apps/api/prisma.config.ts',
+      'apps/api/test/integration/**/*.ts',
+    ],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [apiImportsWeb] }],
     },
   },
   {
