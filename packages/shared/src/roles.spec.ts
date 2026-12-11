@@ -1,7 +1,7 @@
 import { ROLES } from './roles.js';
 
 describe('ROLES', () => {
-  it('liste les trois rôles d’une organisation', () => {
+  it('lists the three roles of an organization', () => {
     expect(ROLES).toEqual(['owner', 'manager', 'viewer']);
   });
 });

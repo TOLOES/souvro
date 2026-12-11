@@ -71,17 +71,44 @@ pnpm --filter @souvro/web start       # Front sur http://localhost:4200
 pnpm --filter @souvro/shared dev      # Recompile shared à chaque modification
 ```
 
+### Base de données
+
+Prisma 7 (`apps/api/prisma/`) ; les services de `docker compose` doivent tourner.
+
+| Commande          | Effet                                                                             |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `pnpm db:migrate` | Crée une migration à partir de `schema.prisma` et l'applique à la base de dev     |
+| `pnpm db:deploy`  | Applique les migrations existantes sans en créer (CI, production)                 |
+| `pnpm db:seed`    | Insère les comptes de démonstration (relançable sans doublon)                     |
+| `pnpm db:reset`   | Supprime et recrée la base de dev, puis applique les migrations (données perdues) |
+| `pnpm db:check`   | Vérifie que la base migrée correspond à `schema.prisma` (migration oubliée)       |
+| `pnpm db:studio`  | Interface web pour parcourir les données                                          |
+
+#### Comptes de démonstration
+
+Créés par `pnpm db:seed`, mot de passe commun `souvro-demo` (données de développement uniquement).
+
+| Email                       | Organisation                               | Rôle                     |
+| --------------------------- | ------------------------------------------ | ------------------------ |
+| `particulier@souvro.local`  | Patrimoine de Camille Martin (particulier) | Propriétaire (`owner`)   |
+| `agence@souvro.local`       | Agence Horizon Immobilier (agence)         | Propriétaire (`owner`)   |
+| `gestionnaire@souvro.local` | Agence Horizon Immobilier                  | Gestionnaire (`manager`) |
+| `lecteur@souvro.local`      | Agence Horizon Immobilier                  | Lecteur (`viewer`)       |
+
+Le client Prisma est généré dans `apps/api/src/infrastructure/prisma/generated/` (non versionné) à chaque `pnpm install`, ou avec `pnpm --filter @souvro/api db:generate` après une modification du schéma. Une migration fusionnée ne se modifie jamais : on en crée une nouvelle.
+
 ### Vérifier
 
-| Commande            | Effet                                                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pnpm lint`         | ESLint sur tout le repo, frontières comprises                                                                          |
-| `pnpm typecheck`    | TypeScript strict sur les trois paquets, templates Angular compris (`ngc`), sans rien écrire hors du build de `shared` |
-| `pnpm test`         | Vitest sur les trois paquets et `tools`                                                                                |
-| `pnpm build`        | Build des trois paquets, `shared` en premier                                                                           |
-| `pnpm format`       | Formate le code avec Prettier                                                                                          |
-| `pnpm format:check` | Vérifie le formatage sans modifier les fichiers (étape de la CI)                                                       |
+| Commande                | Effet                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`             | ESLint sur tout le repo, frontières comprises                                                                          |
+| `pnpm typecheck`        | TypeScript strict sur les trois paquets, templates Angular compris (`ngc`), sans rien écrire hors du build de `shared` |
+| `pnpm test`             | Vitest sur les trois paquets et `tools` (tests unitaires)                                                              |
+| `pnpm build`            | Build des trois paquets, `shared` en premier                                                                           |
+| `pnpm test:integration` | Tests `*.int-spec.ts` de l'API contre PostgreSQL, sur une base `<base>_test` dédiée                                    |
+| `pnpm format`           | Formate le code avec Prettier                                                                                          |
+| `pnpm format:check`     | Vérifie le formatage sans modifier les fichiers (étape de la CI)                                                       |
 
-La CI (`.github/workflows/ci.yml`) lance dans l'ordre `lint`, `format:check`, `typecheck`, `test` et `build` : pour reproduire un échec en local, lance la même commande.
+La CI (`.github/workflows/ci.yml`) lance dans l'ordre `lint`, `format:check`, `typecheck`, `test`, `test:integration` et `build` : pour reproduire un échec en local, lance la même commande.
 
 Un seul paquet : `pnpm --filter @souvro/<web|api|shared> <script>`.

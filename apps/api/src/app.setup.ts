@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 
-/** Réglages communs à main.ts et aux tests e2e, pour tester l'API telle qu'elle est servie. */
+/** Settings shared by main.ts and the e2e tests, so the API is tested as it is served. */
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api/v1');
 }

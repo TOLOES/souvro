@@ -12,7 +12,14 @@
     "typecheck": "pnpm --filter @souvro/shared build && pnpm -r typecheck && tsc -p tools",
     "test": "pnpm -r test && vitest run --config tools/vitest.config.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:integration": "pnpm --filter @souvro/api test:integration",
+    "db:migrate": "pnpm --filter @souvro/api db:migrate",
+    "db:deploy": "pnpm --filter @souvro/api db:deploy",
+    "db:seed": "pnpm --filter @souvro/api db:seed",
+    "db:reset": "pnpm --filter @souvro/api db:reset",
+    "db:check": "pnpm --filter @souvro/api db:check",
+    "db:studio": "pnpm --filter @souvro/api db:studio"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -8,9 +8,35 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 import prettier from 'eslint-config-prettier/flat';
 import globals from 'globals';
 
+const apiImportsWeb = {
+  group: ['@souvro/web', '@souvro/web/*'],
+  message: 'apps/api must not import apps/web: share code through packages/shared.',
+};
+
+const prismaMessage =
+  'Prisma is only imported in the infrastructure layer: go through a repository (domain port).';
+
+// Two patterns: a bare 'prisma' in a gitignore-style group would match any folder named prisma,
+// which would also block prisma.module (AppModule needs it). The packages are matched by regex.
+// prisma.service is blocked because it extends PrismaClient.
+const prismaOutsideInfrastructure = [
+  { regex: '^(@prisma/.+|prisma(/.*)?)$', message: prismaMessage },
+  {
+    group: ['**/prisma/generated', '**/prisma/generated/**', '**/prisma/prisma.service*'],
+    message: prismaMessage,
+  },
+];
+
 export default defineConfig(
   {
-    ignores: ['**/dist/', '**/coverage/', '**/.angular/', '**/out-tsc/', '**/node_modules/'],
+    ignores: [
+      '**/dist/',
+      '**/coverage/',
+      '**/.angular/',
+      '**/out-tsc/',
+      '**/node_modules/',
+      'apps/api/src/infrastructure/prisma/generated/',
+    ],
   },
 
   {
@@ -18,7 +44,7 @@ export default defineConfig(
     extends: [eslint.configs.recommended, tseslint.configs.recommended],
   },
 
-  // Frontières entre paquets : apps/web et apps/api ne dépendent que de packages/shared.
+  // Package boundaries: apps/web and apps/api only depend on packages/shared.
   {
     files: ['**/*.ts'],
     plugins: { 'import-x': importX },
@@ -38,19 +64,17 @@ export default defineConfig(
             {
               target: './apps/web',
               from: './apps/api',
-              message:
-                'apps/web ne doit pas importer apps/api : partage le code via packages/shared.',
+              message: 'apps/web must not import apps/api: share code through packages/shared.',
             },
             {
               target: './apps/api',
               from: './apps/web',
-              message:
-                'apps/api ne doit pas importer apps/web : partage le code via packages/shared.',
+              message: 'apps/api must not import apps/web: share code through packages/shared.',
             },
             {
               target: './packages/shared',
               from: './apps',
-              message: 'packages/shared ne dépend d’aucune application.',
+              message: 'packages/shared does not depend on any application.',
             },
           ],
         },
@@ -66,8 +90,7 @@ export default defineConfig(
           patterns: [
             {
               group: ['@souvro/api', '@souvro/api/*'],
-              message:
-                'apps/web ne doit pas importer apps/api : partage le code via packages/shared.',
+              message: 'apps/web must not import apps/api: share code through packages/shared.',
             },
           ],
         },
@@ -79,16 +102,20 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': [
         'error',
-        {
-          patterns: [
-            {
-              group: ['@souvro/web', '@souvro/web/*'],
-              message:
-                'apps/api ne doit pas importer apps/web : partage le code via packages/shared.',
-            },
-          ],
-        },
+        { patterns: [apiImportsWeb, ...prismaOutsideInfrastructure] },
       ],
+    },
+  },
+  // Prisma is only imported in the infrastructure layer (and in its config, migrations and seed).
+  {
+    files: [
+      'apps/api/src/**/infrastructure/**/*.ts',
+      'apps/api/prisma/**/*.ts',
+      'apps/api/prisma.config.ts',
+      'apps/api/test/integration/**/*.ts',
+    ],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [apiImportsWeb] }],
     },
   },
   {
@@ -107,7 +134,8 @@ export default defineConfig(
                 '@souvro/api',
                 'node:*',
               ],
-              message: 'packages/shared est du TypeScript pur, utilisable par le front et le back.',
+              message:
+                'packages/shared is plain TypeScript, usable by both front end and back end.',
             },
           ],
         },
@@ -115,13 +143,13 @@ export default defineConfig(
     },
   },
 
-  // Back
+  // Back end
   {
     files: ['apps/api/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
 
-  // Front
+  // Front end
   {
     files: ['apps/web/**/*.ts'],
     extends: [angular.configs.tsRecommended],

@@ -1,20 +1,20 @@
-# Services externes de Souvro en développement : PostgreSQL, Mailpit (emails) et RustFS (stockage S3).
-# Les applications web et api tournent en local (pnpm).
-# Variables lues dans .env..
+# Souvro external services for development: PostgreSQL, Mailpit (emails) and RustFS (S3 storage).
+# The web and api applications run locally (pnpm).
+# Variables are read from .env.
 name: souvro
 
-# Journaux au format "local" (compressé, plus rapide que json-file), plafonnés à 3 × 10 Mo par service.
+# Logs in the "local" format (compressed, faster than json-file), capped at 3 × 10 MB per service.
 x-logging: &logging
   driver: local
   options:
     max-size: 10m
     max-file: '3'
 
-# restart: unless-stopped : un service laissé démarré revient après un redémarrage de Docker ou de la
-# machine ; après "docker compose stop" ou "down", il reste arrêté. Rien ne tourne sans l'avoir demandé.
+# restart: unless-stopped: a service left running comes back after a Docker or machine restart;
+# after "docker compose stop" or "down", it stays stopped. Nothing runs unless asked to.
 
-# Contrôle de santé : toutes les secondes pendant le démarrage (le --wait rend la main au plus tôt),
-# puis toutes les 30 s seulement (moins de processus lancés en continu).
+# Health check: every second during startup (so --wait returns as early as possible),
+# then only every 30 s (fewer processes spawned continuously).
 x-healthcheck: &healthcheck
   interval: 30s
   timeout: 5s
@@ -29,16 +29,16 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-souvro}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-souvro}
       POSTGRES_DB: ${POSTGRES_DB:-souvro}
-    # Réglage de développement : un commit n'attend plus l'écriture sur disque. Un arrêt brutal peut
-    # perdre les dernières transactions, jamais corrompre la base. À ne pas reprendre en production.
+    # Development setting: a commit no longer waits for the disk write. A hard stop may lose the
+    # last transactions but never corrupts the database. Do not reuse in production.
     command: [postgres, -c, synchronous_commit=off]
-    # 64 Mo par défaut dans Docker : trop peu pour les requêtes parallèles de PostgreSQL.
+    # 64 MB by default in Docker: too little for PostgreSQL parallel queries.
     shm_size: 256m
     ports:
       - 127.0.0.1:${POSTGRES_PORT:-5432}:5432
     volumes:
-      # Depuis PostgreSQL 18, l'image range les données dans /var/lib/postgresql/<version>/docker :
-      # on monte le dossier parent pour faciliter une future montée de version (pg_upgrade).
+      # Since PostgreSQL 18, the image stores data in /var/lib/postgresql/<version>/docker:
+      # mount the parent folder to ease a future major upgrade (pg_upgrade).
       - postgres-data:/var/lib/postgresql
     healthcheck:
       <<: *healthcheck
@@ -52,7 +52,7 @@ services:
       MP_DATABASE: /data/mailpit.db
     ports:
       - 127.0.0.1:${SMTP_PORT:-1025}:1025 # SMTP
-      - 127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025 # Interface web
+      - 127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025 # Web UI
     volumes:
       - mailpit-data:/data
     healthcheck:
@@ -61,7 +61,7 @@ services:
     logging: *logging
     restart: unless-stopped
 
-  # Stockage compatible S3. RustFS remplace MinIO, dont les images Docker ne sont plus publiées.
+  # S3-compatible storage. RustFS replaces MinIO, whose Docker images are no longer published.
   rustfs:
     image: rustfs/rustfs:1.0.7
     environment:
@@ -78,7 +78,7 @@ services:
         target: /etc/rustfs/bootstrap/buckets.json
     ports:
       - 127.0.0.1:${S3_PORT:-9000}:9000 # API S3
-      - 127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001 # Console web
+      - 127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001 # Web console
     volumes:
       - rustfs-data:/data
     healthcheck:
