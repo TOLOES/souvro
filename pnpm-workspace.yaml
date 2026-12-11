@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm install échoue si la version de Node ne respecte pas "engines" (Node 26).
+engineStrict: true
+
+# Scripts d'installation des dépendances : refusés par défaut (sécurité de la chaîne
+# d'approvisionnement). Choix repris du CLI Angular : ces paquets livrent leurs binaires
+# via des dépendances optionnelles et fonctionnent sans leur script.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+
+# Versions communes à plusieurs paquets, référencées par "catalog:" dans les package.json.
+catalog:
+  '@types/node': ^26.6.11
+  '@vitest/coverage-v8': ^5.1.2
+  typescript: ~6.0.3
+  vitest: ^5.1.2

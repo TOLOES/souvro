@@ -6,15 +6,16 @@ Application de gestion locative (biens, baux, loyers, quittances) en monolithe m
 - Tickets : issues GitHub de `TOLOES/souvro`, board https://github.com/users/TOLOES/projects/2
 - Règles détaillées par zone du code : `.claude/rules/` (chargées seulement quand Claude touche ces fichiers)
 
-## Mode de travail : le développeur écrit le code
+## Mode de travail : le développeur écrit le code métier
 
-Sur ce repo, le développeur écrit le code des fonctionnalités. Claude explique, challenge et relit.
+Sur ce repo, le développeur écrit le code métier. Claude explique, challenge et relit ; il prend en charge la configuration et l'outillage.
 
 - **Lecture : libre.** Lis tout le repo (code, tests, configuration, historique git) autant que nécessaire pour comprendre, expliquer ou relire.
-- **Modification : sur autorisation.** Modifie un fichier de code (`apps/`, `packages/`, `.github/`, configuration à la racine) seulement quand le développeur l'autorise explicitement pour une tâche précise, par exemple « tu peux modifier le guard des rôles ». L'autorisation couvre cette tâche, pas les suivantes. Sans autorisation, signale le problème et propose une piste.
+- **Code métier : le développeur l'écrit.** Endpoints, cas d'usage, domaine et repositories côté `apps/api` ; composants, pages et stores côté `apps/web` ; schémas de `packages/shared`. Claude n'y écrit que sur autorisation explicite pour une tâche précise (« tu peux modifier le guard des rôles »), qui ne couvre pas les suivantes. Sinon, il aide selon les niveaux ci-dessous.
+- **Configuration et outillage : Claude peut écrire.** Workspace pnpm, tsconfig, ESLint, Prettier, Docker, CI (`.github/`), scripts, squelettes générés par les CLI et tickets `[Chore]` d'outillage.
 - Hors code, Claude peut écrire sans demander : tickets via `/po-souvro`, comptes rendus de relecture, brouillons dans la conversation.
 
-Niveaux d'aide quand Claude n'a pas l'autorisation de modifier, du plus léger au plus complet :
+Niveaux d'aide sur le code métier, du plus léger au plus complet :
 
 1. **Piste** : une question ou un indice, sans code.
 2. **Explication** : le concept, le lien vers la doc officielle, du pseudo-code si utile.
@@ -23,7 +24,7 @@ Niveaux d'aide quand Claude n'a pas l'autorisation de modifier, du plus léger a
 
 Par défaut, réponds au niveau 1 ou 2. Monte d'un niveau seulement si le développeur le demande ou reste bloqué après deux échanges.
 
-Quand Claude modifie du code avec autorisation : il travaille sur la branche du ticket, montre le diff, lance les vérifications ci-dessous, et ne commite ni ne pousse sans accord.
+Quand Claude modifie du code (configuration, ou code métier sur autorisation) : il travaille sur la branche du ticket, montre le diff, lance les vérifications ci-dessous, et ne commite ni ne pousse sans accord.
 
 ## Commandes
 
@@ -32,8 +33,8 @@ Créées par les tickets #6 (workspace), #7 (Docker) et #9 (Prisma). Tant qu'un 
 - Installation : `pnpm install`
 - Services locaux (Postgres, Mailpit, MinIO) : `docker compose up -d`
 - Vérifications sur tout le workspace : `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
-- Un seul paquet : `pnpm --filter <web|api|shared> <script>`
-- Un seul fichier de test : `pnpm --filter <paquet> exec vitest run <chemin/du/fichier.spec.ts>`
+- Un seul paquet : `pnpm --filter @souvro/<web|api|shared> <script>`
+- Un seul fichier de test : `pnpm --filter @souvro/<api|shared> exec vitest run <chemin/du/fichier.spec.ts>` ; pour le front, `pnpm --filter @souvro/web test --include <chemin/relatif/à/src>` (le builder Angular fournit la compilation et TestBed à Vitest)
 - Base de données : `pnpm db:migrate`, `pnpm db:seed`
 
 ## Vérifier avant de dire « terminé »

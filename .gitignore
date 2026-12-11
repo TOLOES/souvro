@@ -9,3 +9,19 @@ CLAUDE.local.md
 
 # Skill po-souvro : fichiers générés avant publication
 backlog/.export/
+
+# Dépendances et sorties de build
+node_modules/
+dist/
+out-tsc/
+coverage/
+*.tsbuildinfo
+.angular/
+
+# Éditeurs et système
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
