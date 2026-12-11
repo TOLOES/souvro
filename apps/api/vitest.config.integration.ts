@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { testDatabaseUrl } from './test/integration/test-database.js';
 
-// Tests d'intégration
+// Integration tests
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {

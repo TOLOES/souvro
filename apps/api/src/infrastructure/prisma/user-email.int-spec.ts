@@ -1,7 +1,7 @@
 import { resetDatabase } from '../../../test/integration/reset-database.js';
 import { PrismaService } from './prisma.service.js';
 
-describe("Unicité de l'email", () => {
+describe('Email uniqueness', () => {
   const prisma = new PrismaService();
 
   beforeEach(async () => {

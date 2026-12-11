@@ -1,4 +1,4 @@
-// Comptes de démonstration.
+// Demo accounts, created by `pnpm db:seed`. Idempotent: every row is an upsert on a stable key.
 import { hash } from '@node-rs/argon2';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/infrastructure/prisma/generated/client.js';
@@ -71,12 +71,12 @@ async function seed(prisma: PrismaClient): Promise<void> {
 
 const connectionString = process.env['DATABASE_URL'];
 if (!connectionString) {
-  throw new Error('DATABASE_URL est manquante : copie .env.example en .env.');
+  throw new Error('DATABASE_URL is missing: copy .env.example to .env.');
 }
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 try {
   await seed(prisma);
-  console.log(`Seed terminé : ${DEMO_ACCOUNTS.length} comptes de démonstration.`);
+  console.log(`Seed complete: ${DEMO_ACCOUNTS.length} demo accounts.`);
 } finally {
   await prisma.$disconnect();
 }

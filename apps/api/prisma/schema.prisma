@@ -1,8 +1,8 @@
-// Schéma de la base Souvro. Les migrations versionnées sont dans prisma/migrations :
+// Souvro database schema. Versioned migrations live in prisma/migrations; a merged migration is never edited: create a new one.
 
 generator client {
   provider            = "prisma-client"
-  // Client TypeScript généré dans la couche infrastructure, non versionné (pnpm install le génère).
+  // TypeScript client generated in the infrastructure layer, not versioned (pnpm install generates it).
   output              = "../src/infrastructure/prisma/generated"
   moduleFormat        = "esm"
   importFileExtension = "js"
@@ -54,7 +54,7 @@ model Organization {
   invitations Invitation[]
 }
 
-// Membership 
+// Membership
 model Membership {
   id             String         @id @default(uuid()) @db.Uuid
   userId         String         @db.Uuid

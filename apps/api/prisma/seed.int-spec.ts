@@ -13,7 +13,7 @@ async function runSeed(): Promise<void> {
   });
 }
 
-describe('Seed des comptes de démonstration', () => {
+describe('Demo accounts seed', () => {
   const prisma = new PrismaService();
 
   beforeAll(async () => {
@@ -24,7 +24,7 @@ describe('Seed des comptes de démonstration', () => {
     await prisma.$disconnect();
   });
 
-  it('CA-3 : lancé deux fois, crée chaque compte une seule fois avec son appartenance', async () => {
+  it('CA-3: run twice, creates each account once with its membership', async () => {
     await runSeed();
     await runSeed();
 
@@ -40,7 +40,7 @@ describe('Seed des comptes de démonstration', () => {
       },
       orderBy: { user: { email: 'asc' } },
     });
-    
+
     expect(memberships.map((m) => [m.user.email, m.organization.type, m.role])).toEqual([
       ['agence@souvro.local', 'agency', 'owner'],
       ['gestionnaire@souvro.local', 'agency', 'manager'],

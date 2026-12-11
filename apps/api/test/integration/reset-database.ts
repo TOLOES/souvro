@@ -1,14 +1,14 @@
 import type { PrismaService } from '../../src/infrastructure/prisma/prisma.service.js';
 
 /**
- * Vide toutes les tables (sauf l'historique des migrations) pour isoler les tests d'intégration.
- * Refuse de s'exécuter ailleurs que sur une base dont le nom se termine par `_test`.
+ * Empties every table (except the migration history) to isolate integration tests.
+ * Refuses to run on any database whose name does not end with `_test`.
  */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
   const [row] = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
   if (!row?.db.endsWith('_test')) {
     throw new Error(
-      `resetDatabase refusé sur la base « ${row?.db} » : seule une base *_test est autorisée.`,
+      `resetDatabase refused on database "${row?.db}": only a *_test database is allowed.`,
     );
   }
 

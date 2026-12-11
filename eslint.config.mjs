@@ -10,13 +10,13 @@ import globals from 'globals';
 
 const apiImportsWeb = {
   group: ['@souvro/web', '@souvro/web/*'],
-  message: 'apps/api ne doit pas importer apps/web : partage le code via packages/shared.',
+  message: 'apps/api must not import apps/web: share code through packages/shared.',
 };
 
 const prismaOutsideInfrastructure = {
   group: ['@prisma/*', 'prisma', 'prisma/*', '**/prisma/generated', '**/prisma/generated/**'],
   message:
-    'Prisma ne s’importe que dans la couche infrastructure : passe par un repository (port du domaine).',
+    'Prisma is only imported in the infrastructure layer: go through a repository (domain port).',
 };
 
 export default defineConfig(
@@ -36,7 +36,7 @@ export default defineConfig(
     extends: [eslint.configs.recommended, tseslint.configs.recommended],
   },
 
-  // Frontières entre paquets : apps/web et apps/api ne dépendent que de packages/shared.
+  // Package boundaries: apps/web and apps/api only depend on packages/shared.
   {
     files: ['**/*.ts'],
     plugins: { 'import-x': importX },
@@ -56,19 +56,17 @@ export default defineConfig(
             {
               target: './apps/web',
               from: './apps/api',
-              message:
-                'apps/web ne doit pas importer apps/api : partage le code via packages/shared.',
+              message: 'apps/web must not import apps/api: share code through packages/shared.',
             },
             {
               target: './apps/api',
               from: './apps/web',
-              message:
-                'apps/api ne doit pas importer apps/web : partage le code via packages/shared.',
+              message: 'apps/api must not import apps/web: share code through packages/shared.',
             },
             {
               target: './packages/shared',
               from: './apps',
-              message: 'packages/shared ne dépend d’aucune application.',
+              message: 'packages/shared does not depend on any application.',
             },
           ],
         },
@@ -84,8 +82,7 @@ export default defineConfig(
           patterns: [
             {
               group: ['@souvro/api', '@souvro/api/*'],
-              message:
-                'apps/web ne doit pas importer apps/api : partage le code via packages/shared.',
+              message: 'apps/web must not import apps/api: share code through packages/shared.',
             },
           ],
         },
@@ -101,7 +98,7 @@ export default defineConfig(
       ],
     },
   },
-  // Prisma n'est importé que dans la couche infrastructure (et dans sa config, ses migrations, son seed).
+  // Prisma is only imported in the infrastructure layer (and in its config, migrations and seed).
   {
     files: [
       'apps/api/src/**/infrastructure/**/*.ts',
@@ -129,7 +126,8 @@ export default defineConfig(
                 '@souvro/api',
                 'node:*',
               ],
-              message: 'packages/shared est du TypeScript pur, utilisable par le front et le back.',
+              message:
+                'packages/shared is plain TypeScript, usable by both front end and back end.',
             },
           ],
         },
@@ -137,13 +135,13 @@ export default defineConfig(
     },
   },
 
-  // Back
+  // Back end
   {
     files: ['apps/api/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
 
-  // Front
+  // Front end
   {
     files: ['apps/web/**/*.ts'],
     extends: [angular.configs.tsRecommended],

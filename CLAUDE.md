@@ -57,6 +57,7 @@ Créées par les tickets #6 (workspace), #7 (Docker) et #9 (Prisma). Tant qu'un 
 - Multi-organisation : chaque table métier porte `organizationId`, filtré dans chaque repository. Un membre d'une autre organisation reçoit 404, jamais 403.
 - Rôles : `owner` (Propriétaire), `manager` (Gestionnaire), `viewer` (Lecteur). Le back est la source de vérité ; le front masque seulement.
 - Montants en centimes (entiers), identifiants UUID, dates en UTC.
+- Langue : le code est en anglais (identifiants, commentaires, noms de tests, messages d'erreur et de log, étapes de CI). Restent en français les textes affichés aux utilisateurs, la documentation (README, ADR), les issues et les données de démonstration.
 - API sous `/api/v1`, erreurs au format RFC 9457 avec un `type` en `/errors/<slug>`.
 
 ## Pièges
