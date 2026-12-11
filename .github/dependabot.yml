@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Met à jour les actions épinglées par SHA dans .github/workflows (SHA et commentaire # vX.Y.Z).
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    labels:
+      - ci
