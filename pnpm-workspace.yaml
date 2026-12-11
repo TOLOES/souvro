@@ -2,19 +2,22 @@ packages:
   - apps/*
   - packages/*
 
-# pnpm install échoue si la version de Node ne respecte pas "engines" (Node 26).
+# pnpm install fails when the Node version does not satisfy "engines" (Node 26).
 engineStrict: true
 
-# Scripts d'installation des dépendances : refusés par défaut (sécurité de la chaîne
-# d'approvisionnement). Choix repris du CLI Angular : ces paquets livrent leurs binaires
-# via des dépendances optionnelles et fonctionnent sans leur script.
+# Dependency install scripts: denied by default (supply chain security). Same choice as the
+# Angular CLI: these packages ship their binaries through optional dependencies and work
+# without their script.
+# Prisma: the script downloads the migration engine (schema-engine) that "prisma migrate" needs.
 allowBuilds:
+  '@prisma/engines': true
+  prisma: true
   '@parcel/watcher': false
   esbuild: false
   lmdb: false
   msgpackr-extract: false
 
-# Versions communes à plusieurs paquets, référencées par "catalog:" dans les package.json.
+# Versions shared by several packages, referenced as "catalog:" in the package.json files.
 catalog:
   '@types/node': ^26.6.11
   '@vitest/coverage-v8': ^5.1.2

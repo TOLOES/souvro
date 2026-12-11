@@ -1,8 +1,8 @@
 import { ROLES, type Role } from '@souvro/shared';
 
-// CA-3 (#6) : l'API compile et s'exécute avec un type importé de packages/shared.
-describe('Contrat partagé', () => {
-  it('importe les rôles depuis @souvro/shared', () => {
+// CA-3 (#6): the API compiles and runs with a type imported from packages/shared.
+describe('Shared contract', () => {
+  it('imports the roles from @souvro/shared', () => {
     const owner: Role = 'owner';
     expect(ROLES).toContain(owner);
   });

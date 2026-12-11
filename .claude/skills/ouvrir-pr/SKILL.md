@@ -1,6 +1,6 @@
 ---
 name: ouvrir-pr
-description: Rédige et ouvre la pull request de la branche courante vers develop, avec un titre Conventional Commits, un corps rempli à partir de l'issue GitHub (critères d'acceptation, vérifications réelles) et `Closes #<n°>`. À lancer quand la branche est poussée et que /revue est passée.
+description: Rédige et ouvre la pull request de la branche courante vers develop, en anglais, avec un titre Conventional Commits, un corps rempli à partir de l'issue GitHub (critères d'acceptation, vérifications réelles) et `Closes #<n°>`. À lancer quand la branche est poussée et que /revue est passée.
 argument-hint: "[numéro-issue]"
 disable-model-invocation: true
 allowed-tools: Bash(git status *) Bash(git branch *) Bash(git fetch *) Bash(git log *) Bash(git diff *) Bash(git rev-parse *) Bash(gh issue view *) Bash(gh pr view *) Bash(gh pr list *)
@@ -40,37 +40,37 @@ Numéro d'issue fourni : « $0 » (vide : le déduire de la branche).
 
 3. **Lire le travail.** Lire les commits et le diff (`git diff origin/develop...HEAD`, fichier par fichier si le diff est long). Le corps de la PR décrit ce que fait le code, pas ce que promettait le ticket.
 
-4. **Rédiger le titre.** Format Conventional Commits, car la fusion en squash en fait le message du commit sur `develop` : `<type>(<portée>): <résumé en minuscules>`, 72 caractères maximum, sans point final. Type selon la branche (`feat/` → `feat`, `fix/` → `fix`, `chore/` → `chore`), portée = module ou paquet principal touché (`auth`, `web`, `workspace`…).
+4. **Rédiger le titre.** Format Conventional Commits, **en anglais et à l'impératif**, car la fusion en squash en fait le message du commit sur `develop` : `<type>(<portée>): <summary in lowercase>` (`feat(auth): add refresh token rotation`), 72 caractères maximum, sans point final. Type selon la branche (`feat/` → `feat`, `fix/` → `fix`, `chore/` → `chore`), portée = module ou paquet principal touché (`auth`, `web`, `workspace`…).
 
-5. **Rédiger le corps**, en français, avec ce gabarit (supprimer une section vide plutôt que d'écrire « N/A ») :
+5. **Rédiger le corps**, **en anglais**, avec ce gabarit (supprimer une section vide plutôt que d'écrire « N/A »). Les identifiants des critères (`CA-1`…) reprennent ceux de l'issue, pour la traçabilité :
 
    ```markdown
-   ## Contexte
-   <2 phrases : le problème que règle la PR, lien vers l'issue>
+   ## Context
+   <2 sentences: the problem this PR solves, link to the issue>
 
-   ## Changements
-   - <changement visible ou structurel, un par ligne, regroupé par paquet>
+   ## Changes
+   - <visible or structural change, one per line, grouped by package>
 
-   ## Critères d'acceptation
-   - [x] **CA-1** — <résumé> : <test ou vérification qui le prouve, avec le chemin du fichier de test>
-   - [ ] **CA-2** — <résumé> : non couvert, <raison>
+   ## Acceptance criteria
+   - [x] **CA-1** — <summary>: <test or check that proves it, with the test file path>
+   - [ ] **CA-2** — <summary>: not covered, <reason>
 
-   ## Vérifications
-   | Commande | Résultat |
+   ## Checks
+   | Command | Result |
    | --- | --- |
-   | `pnpm lint` | <résultat réel> |
-   | `pnpm typecheck` | <résultat réel> |
-   | `pnpm test` | <résultat réel, nombre de tests> |
+   | `pnpm lint` | <actual result> |
+   | `pnpm typecheck` | <actual result> |
+   | `pnpm test` | <actual result, number of tests> |
 
-   ## Points d'attention pour la relecture
-   - <choix discutable, dette assumée, ADR concernée>
+   ## Notes for reviewers
+   - <debatable choice, accepted debt, related ADR>
 
    Closes #<n°>
    ```
 
    - Cocher un CA seulement s'il est prouvé par un test ou une vérification décrite. Sinon le laisser décoché et dire pourquoi.
    - Les résultats de vérification sont ceux d'une exécution réelle dans cette session. Lancer `pnpm lint`, `pnpm typecheck` et `pnpm test` sur les paquets touchés si les scripts existent dans `package.json` ; s'ils n'existent pas encore, l'écrire dans le tableau au lieu d'inventer un résultat.
-   - Mentionner dans « Points d'attention » si `/revue` n'a pas été lancée.
+   - Mentionner dans « Notes for reviewers » si `/revue` n'a pas été lancée.
 
 6. **Faire valider.** Montrer au développeur le titre, le corps et les labels proposés (ceux de l'issue), puis demander l'accord explicite avant de créer la PR.
 

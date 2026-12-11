@@ -1,4 +1,4 @@
-/** Rôles d'un membre dans une organisation. Le back reste la source de vérité des droits. */
+/** Roles of a member within an organization. The back end remains the source of truth for permissions. */
 export const ROLES = ['owner', 'manager', 'viewer'] as const;
 
 export type Role = (typeof ROLES)[number];

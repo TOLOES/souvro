@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+# The workflow reads the code, nothing more.
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's previous run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  # The job name ("verify") is the status check required by the develop and main rulesets:
+  # renaming it requires updating the rulesets, otherwise no PR can be merged anymore.
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # PostgreSQL for integration tests: same image as compose.yaml.
+    # Throwaway credentials: ephemeral database destroyed with the job, same values as .env.example.
+    # These are not secrets; production ones will never go in this file.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: souvro
+          POSTGRES_PASSWORD: souvro
+          POSTGRES_DB: souvro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U souvro -d souvro"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Integration tests derive the souvro_test database from it.
+      DATABASE_URL: postgresql://souvro:souvro@localhost:5432/souvro
+    steps:
+      # Actions pinned by commit SHA: a tag can be moved, a SHA cannot.
+      # Dependabot (.github/dependabot.yml) updates the SHA and the version comment.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Do not leave the GitHub token in .git/config for the rest of the job.
+          persist-credentials: false
+
+      # pnpm version read from "packageManager" (package.json).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # Node version read from .nvmrc; pnpm store cache keyed on pnpm-lock.yaml.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Integration tests
+        run: pnpm test:integration
+
+      - name: Migration drift
+        run: pnpm db:check
+        env:
+          DATABASE_URL: postgresql://souvro:souvro@localhost:5432/souvro_test
+
+      - name: Build
+        run: pnpm build

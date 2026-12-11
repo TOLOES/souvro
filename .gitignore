@@ -1,16 +1,16 @@
-# Secrets : seul .env.example est versionné
+# Secrets: only .env.example is versioned
 .env
 .env.*
 !.env.example
 
-# Claude Code : fichiers personnels, non partagés
+# Claude Code: personal files, not shared
 CLAUDE.local.md
 .claude/settings.local.json
 
-# Skill po-souvro : fichiers générés avant publication
+# po-souvro skill: files generated before publishing
 backlog/.export/
 
-# Dépendances et sorties de build
+# Dependencies and build outputs
 node_modules/
 dist/
 out-tsc/
@@ -18,10 +18,13 @@ coverage/
 *.tsbuildinfo
 .angular/
 
-# Éditeurs et système
+# Editors and OS
 .idea/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+
+# Generated Prisma client (pnpm install / pnpm --filter @souvro/api db:generate)
+apps/api/src/infrastructure/prisma/generated/
