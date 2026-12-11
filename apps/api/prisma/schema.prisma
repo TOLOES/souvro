@@ -1,15 +1,102 @@
 // Schéma de la base Souvro. Les migrations versionnées sont dans prisma/migrations :
 
 generator client {
-  provider             = "prisma-client"
+  provider            = "prisma-client"
   // Client TypeScript généré dans la couche infrastructure, non versionné (pnpm install le génère).
-  output               = "../src/infrastructure/prisma/generated"
-  moduleFormat         = "esm"
-  importFileExtension  = "js"
+  output              = "../src/infrastructure/prisma/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-// Modèles du ticket #9 : à écrire par le développeur.
+enum OrganizationType {
+  individual
+  sci
+  agency
+}
+
+enum MembershipRole {
+  owner
+  manager
+  viewer
+}
+
+enum InvitationStatus {
+  accepted
+  pending
+  revoked
+}
+
+// User
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique @db.Citext
+  displayName     String
+  passwordHash    String
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  memberships     Membership[]
+  sentInvitations Invitation[]
+  refreshSessions RefreshSession[]
+}
+
+// Organization
+model Organization {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String
+  type        OrganizationType
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+  memberships Membership[]
+  invitations Invitation[]
+}
+
+// Membership 
+model Membership {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @db.Uuid
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String         @db.Uuid
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role           MembershipRole
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+}
+
+// Invitation
+model Invitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String           @db.Citext
+  role           MembershipRole
+  tokenHash      String           @unique
+  status         InvitationStatus @default(pending)
+  expiresAt      DateTime         @db.Timestamptz(3)
+  invitedById    String           @db.Uuid
+  invitedBy      User             @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@index([organizationId])
+}
+
+// RefreshSession
+model RefreshSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([userId])
+}
