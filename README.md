@@ -1,5 +1,7 @@
 # Souvro
 
+[![CI](https://github.com/TOLOES/souvro/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/TOLOES/souvro/actions/workflows/ci.yml?query=branch%3Adevelop)
+
 Application de gestion locative (biens, baux, loyers, quittances) : Angular 22, NestJS 12 et TypeScript 6 dans un monorepo pnpm.
 
 ## Structure
