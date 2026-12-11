@@ -24,7 +24,7 @@ describe('Demo accounts seed', () => {
     await prisma.$disconnect();
   });
 
-  it('CA-3: run twice, creates each account once with its membership', async () => {
+  it('run twice, creates each account once with its membership', async () => {
     await runSeed();
     await runSeed();
 
