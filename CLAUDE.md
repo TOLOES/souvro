@@ -47,7 +47,7 @@ Créées par les tickets #6 (workspace), #7 (Docker) et #9 (Prisma). Tant qu'un 
 
 - `develop` est la branche par défaut et d'intégration. `main` est la production : elle ne reçoit que des PR de release depuis `develop`.
 - Une branche par ticket depuis `develop` : `feat/<n°>-<sujet>`, `fix/<n°>-<sujet>`, `chore/<n°>-<sujet>`. `/demarrer-ticket <n°>` la prépare.
-- Commits au format Conventional Commits (`feat(auth): …`). PR vers `develop` avec `Closes #<n°>`, fusion en squash.
+- Commits au format Conventional Commits, en anglais et à l'impératif (`feat(auth): add refresh token rotation`). Les PR sont aussi en anglais (titre et description) : la fusion en squash fait du titre le commit sur `develop`. PR vers `develop` avec `Closes #<n°>`, fusion en squash.
 - Ne pousse jamais sans accord du développeur, ni sur `main`, ni en force.
 
 ## Architecture : ce qui ne se voit pas dans le code
