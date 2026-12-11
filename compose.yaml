@@ -1,7 +1,6 @@
 # Services externes de Souvro en développement : PostgreSQL, Mailpit (emails) et RustFS (stockage S3).
-# Les applications web et api tournent en local (pnpm), pas dans ces conteneurs.
-# Variables lues dans .env (copié depuis .env.example) ; valeurs par défaut identiques en repli.
-# Ports exposés sur 127.0.0.1 seulement : les services ne sont pas joignables depuis le réseau local.
+# Les applications web et api tournent en local (pnpm).
+# Variables lues dans .env..
 name: souvro
 
 # Journaux au format "local" (compressé, plus rapide que json-file), plafonnés à 3 × 10 Mo par service.
@@ -10,6 +9,9 @@ x-logging: &logging
   options:
     max-size: 10m
     max-file: '3'
+
+# restart: unless-stopped : un service laissé démarré revient après un redémarrage de Docker ou de la
+# machine ; après "docker compose stop" ou "down", il reste arrêté. Rien ne tourne sans l'avoir demandé.
 
 # Contrôle de santé : toutes les secondes pendant le démarrage (le --wait rend la main au plus tôt),
 # puis toutes les 30 s seulement (moins de processus lancés en continu).
@@ -68,6 +70,12 @@ services:
       RUSTFS_ADDRESS: 0.0.0.0:9000
       RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
       RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_BOOTSTRAP_ENDPOINT: http://127.0.0.1:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-souvro-documents}
+    configs:
+      - source: rustfs-buckets
+        target: /etc/rustfs/bootstrap/buckets.json
     ports:
       - 127.0.0.1:${S3_PORT:-9000}:9000 # API S3
       - 127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001 # Console web
@@ -75,43 +83,22 @@ services:
       - rustfs-data:/data
     healthcheck:
       <<: *healthcheck
-      test: [CMD, curl, -fsS, http://127.0.0.1:9000/health/ready]
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 4 -o /dev/null http://127.0.0.1:9000/health/ready &&
+          curl -fsS --max-time 4 -o /dev/null --head
+          --aws-sigv4 "aws:amz:$${S3_REGION}:s3" --user "$${RUSTFS_ACCESS_KEY}:$${RUSTFS_SECRET_KEY}"
+          "http://127.0.0.1:9000/$${S3_BUCKET}"
     logging: *logging
     restart: unless-stopped
-
-  # Conteneur à usage unique : crée le bucket s'il n'existe pas, puis s'arrête.
-  # Il réutilise l'image RustFS (déjà téléchargée) et son curl, qui sait signer une requête S3
-  # (--aws-sigv4) : pas d'image aws-cli à télécharger (674 Mo).
-  storage-init:
-    image: rustfs/rustfs:1.0.7
-    depends_on:
-      rustfs:
-        condition: service_healthy
-    environment:
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-souvro-dev}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-souvro-dev-secret}
-      S3_REGION: ${S3_REGION:-us-east-1}
-      S3_BUCKET: ${S3_BUCKET:-souvro-documents}
-    entrypoint: [sh, -ec]
-    command:
-      - |
-        s3() {
-          curl -sS -o /dev/null -w '%{http_code}' -X "$$1" \
-            --aws-sigv4 "aws:amz:$$S3_REGION:s3" --user "$$S3_ACCESS_KEY:$$S3_SECRET_KEY" \
-            "http://rustfs:9000/$$S3_BUCKET"
-        }
-        if [ "$$(s3 HEAD)" = 200 ]; then
-          echo "Bucket $$S3_BUCKET déjà présent"
-        elif [ "$$(s3 PUT)" = 200 ]; then
-          echo "Bucket $$S3_BUCKET créé"
-        else
-          echo "Création du bucket $$S3_BUCKET impossible" >&2
-          exit 1
-        fi
-    logging: *logging
-    restart: 'no'
 
 volumes:
   postgres-data:
   mailpit-data:
   rustfs-data:
+
+configs:
+  rustfs-buckets:
+    content: |
+      ["${S3_BUCKET:-souvro-documents}"]
