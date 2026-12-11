@@ -1,5 +1,7 @@
 # Souvro
 
+[![CI](https://github.com/TOLOES/souvro/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/TOLOES/souvro/actions/workflows/ci.yml?query=branch%3Adevelop)
+
 Application de gestion locative (biens, baux, loyers, quittances) : Angular 22, NestJS 12 et TypeScript 6 dans un monorepo pnpm.
 
 ## Structure
@@ -46,12 +48,15 @@ pnpm --filter @souvro/shared dev      # Recompile shared à chaque modification
 
 ### Vérifier
 
-| Commande         | Effet                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pnpm lint`      | ESLint sur tout le repo, frontières comprises                                                                          |
-| `pnpm typecheck` | TypeScript strict sur les trois paquets, templates Angular compris (`ngc`), sans rien écrire hors du build de `shared` |
-| `pnpm test`      | Vitest sur les trois paquets et `tools`                                                                                |
-| `pnpm build`     | Build des trois paquets, `shared` en premier                                                                           |
-| `pnpm format`    | Formate le code avec Prettier                                                                                          |
+| Commande            | Effet                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`         | ESLint sur tout le repo, frontières comprises                                                                          |
+| `pnpm typecheck`    | TypeScript strict sur les trois paquets, templates Angular compris (`ngc`), sans rien écrire hors du build de `shared` |
+| `pnpm test`         | Vitest sur les trois paquets et `tools`                                                                                |
+| `pnpm build`        | Build des trois paquets, `shared` en premier                                                                           |
+| `pnpm format`       | Formate le code avec Prettier                                                                                          |
+| `pnpm format:check` | Vérifie le formatage sans modifier les fichiers (étape de la CI)                                                       |
+
+La CI (`.github/workflows/ci.yml`) lance dans l'ordre `lint`, `format:check`, `typecheck`, `test` et `build` : pour reproduire un échec en local, lance la même commande.
 
 Un seul paquet : `pnpm --filter @souvro/<web|api|shared> <script>`.

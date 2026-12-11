@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+# Le workflow lit le code, rien de plus.
+permissions:
+  contents: read
+
+# Un nouveau push sur une PR annule l'exécution précédente de cette PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  # Le nom du job ("verify") est le status check exigé par les rulesets de develop et main :
+  # le renommer impose de mettre à jour les rulesets, sinon aucune PR ne peut plus être fusionnée.
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions épinglées par SHA de commit : un tag peut être déplacé, pas un SHA.
+      # Dependabot (.github/dependabot.yml) met à jour le SHA et le commentaire de version.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Ne laisse pas le jeton GitHub dans .git/config pendant le reste du job.
+          persist-credentials: false
+
+      # Version de pnpm lue dans "packageManager" (package.json).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # Version de Node lue dans .nvmrc ; cache du store pnpm indexé sur pnpm-lock.yaml.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installation
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Formatage
+        run: pnpm format:check
+
+      - name: Vérification des types
+        run: pnpm typecheck
+
+      - name: Tests unitaires
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
