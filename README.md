@@ -23,6 +23,7 @@ Application de gestion locative (biens, baux, loyers, quittances) : Angular 22, 
   ```sh
   nvm install && nvm use
   ```
+- **Docker** avec Docker Compose v2, pour les services externes.
 - **pnpm 12**, activé par corepack (version fixée par `packageManager` dans `package.json`). Depuis Node 25, corepack n'est plus livré avec Node :
   ```sh
   npm install -g corepack
@@ -37,6 +38,29 @@ pnpm install
 ```
 
 Les scripts `start` de l'API chargent `.env` (option `--env-file` du CLI Nest). L'installation construit aussi `packages/shared`, dont les deux applications importent la version compilée.
+
+### Services locaux
+
+PostgreSQL, Mailpit et RustFS tournent en conteneurs (`compose.yaml`) ; leurs identifiants viennent de `.env`.
+
+```sh
+docker compose up -d --wait   # démarre les services et attend qu'ils soient sains
+docker compose ps             # état et contrôle de santé de chaque service
+docker compose logs -f <service>
+docker compose down           # arrête les services, les données sont conservées
+docker compose down -v        # arrête et SUPPRIME les données (volumes)
+```
+
+| Service    | Rôle                               | Adresse                                                                     |
+| ---------- | ---------------------------------- | --------------------------------------------------------------------------- |
+| PostgreSQL | Base de données                    | `localhost:5432` (`DATABASE_URL`)                                           |
+| Mailpit    | Reçoit les emails envoyés en dév   | SMTP `localhost:1025`, interface http://localhost:8025                      |
+| RustFS     | Stockage de fichiers compatible S3 | API S3 http://localhost:9000, console http://localhost:9001/rustfs/console/ |
+
+- Les ports sont exposés sur `127.0.0.1` uniquement et se changent dans `.env`.
+- Le bucket `S3_BUCKET` est créé au démarrage par le conteneur `storage-init`, qui s'arrête ensuite.
+- RustFS remplace MinIO, dont les images Docker ne sont plus publiées : l'API lui parle en S3 standard.
+- Console RustFS : identifiants `S3_ACCESS_KEY` / `S3_SECRET_KEY` de `.env`.
 
 ### Démarrer
 
