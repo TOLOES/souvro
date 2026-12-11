@@ -23,6 +23,7 @@ Application de gestion locative (biens, baux, loyers, quittances) : Angular 22, 
   ```sh
   nvm install && nvm use
   ```
+- **Docker Engine 25 ou plus** avec Docker Compose v2, pour les services externes (testé avec Docker 29 et Compose v5.8 ; `start_interval` des contrôles de santé demande Docker Engine 25).
 - **pnpm 12**, activé par corepack (version fixée par `packageManager` dans `package.json`). Depuis Node 25, corepack n'est plus livré avec Node :
   ```sh
   npm install -g corepack
@@ -37,6 +38,30 @@ pnpm install
 ```
 
 Les scripts `start` de l'API chargent `.env` (option `--env-file` du CLI Nest). L'installation construit aussi `packages/shared`, dont les deux applications importent la version compilée.
+
+### Services locaux
+
+PostgreSQL, Mailpit et RustFS tournent en conteneurs (`compose.yaml`) ; leurs identifiants viennent de `.env`.
+
+```sh
+docker compose up -d --wait   # démarre les services et attend qu'ils soient sains
+docker compose ps             # état et contrôle de santé de chaque service
+docker compose logs -f <service>
+docker compose down           # arrête les services, les données sont conservées
+docker compose down -v        # arrête et SUPPRIME les données (volumes)
+```
+
+| Service    | Rôle                               | Adresse                                                                     |
+| ---------- | ---------------------------------- | --------------------------------------------------------------------------- |
+| PostgreSQL | Base de données                    | `localhost:5432` (`DATABASE_URL`)                                           |
+| Mailpit    | Reçoit les emails envoyés en dév   | SMTP `localhost:1025`, interface http://localhost:8025                      |
+| RustFS     | Stockage de fichiers compatible S3 | API S3 http://localhost:9000, console http://localhost:9001/rustfs/console/ |
+
+- Les ports sont exposés sur `127.0.0.1` uniquement et se changent dans `.env`. `DATABASE_URL` et `S3_ENDPOINT` contiennent le port et les identifiants en dur : mets-les à jour en même temps.
+- `POSTGRES_USER`, `POSTGRES_PASSWORD` et `POSTGRES_DB` ne sont lus qu'à la création du volume. Pour les changer ensuite, `docker compose down -v` puis `up` (les données sont perdues).
+- Le bucket `S3_BUCKET` est créé au démarrage par RustFS lui-même (bootstrap de l'image) ; le service n'est déclaré sain qu'une fois le bucket présent.
+- RustFS remplace MinIO, dont les images Docker ne sont plus publiées : l'API lui parle en S3 standard.
+- Console RustFS : identifiants `S3_ACCESS_KEY` / `S3_SECRET_KEY` de `.env`.
 
 ### Démarrer
 

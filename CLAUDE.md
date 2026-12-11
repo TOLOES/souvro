@@ -31,7 +31,7 @@ Quand Claude modifie du code (configuration, ou code métier sur autorisation) :
 Créées par les tickets #6 (workspace), #7 (Docker) et #9 (Prisma). Tant qu'un script n'existe pas dans `package.json`, ne l'invente pas : dis-le.
 
 - Installation : `pnpm install`
-- Services locaux (Postgres, Mailpit, MinIO) : `docker compose up -d`
+- Services locaux (PostgreSQL, Mailpit, RustFS) : `docker compose up -d --wait`
 - Vérifications sur tout le workspace : `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
 - Un seul paquet : `pnpm --filter @souvro/<web|api|shared> <script>`
 - Un seul fichier de test : `pnpm --filter @souvro/<api|shared> exec vitest run <chemin/du/fichier.spec.ts>` ; pour le front, `pnpm --filter @souvro/web test --include <chemin/relatif/à/src>` (le builder Angular fournit la compilation et TestBed à Vitest)
